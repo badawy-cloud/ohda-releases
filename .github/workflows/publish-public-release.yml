@@ -1,0 +1,70 @@
+name: Publish public Ohda release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "incoming/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-public-ohda-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Publish staged APK as a public release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION="$(cat incoming/version.txt | tr -d '[:space:]')"
+          test -n "$VERSION"
+          if [ ! -f incoming/ohda.apk ]; then
+            cat incoming/parts/part-* > incoming/ohda.apk
+          fi
+          test -f incoming/ohda.apk
+          test -f incoming/SHA256SUMS.txt
+          test -f incoming/release-notes.md
+          (cd incoming && sha256sum -c SHA256SUMS.txt)
+          cp incoming/ohda.apk "incoming/ohda-v${VERSION}.apk"
+          if gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "v${VERSION}" \
+              incoming/ohda.apk \
+              "incoming/ohda-v${VERSION}.apk" \
+              incoming/SHA256SUMS.txt \
+              --repo "$GITHUB_REPOSITORY" \
+              --clobber
+            gh release edit "v${VERSION}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "عهدة v${VERSION}" \
+              --notes-file incoming/release-notes.md \
+              --draft=false \
+              --prerelease=false
+          else
+            gh release create "v${VERSION}" \
+              incoming/ohda.apk \
+              "incoming/ohda-v${VERSION}.apk" \
+              incoming/SHA256SUMS.txt \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "عهدة v${VERSION}" \
+              --notes-file incoming/release-notes.md
+          fi
+
+      - name: Remove staged binary from main
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -r incoming
+          git commit -m "Remove staged Ohda APK after public release [skip ci]"
+          git push
