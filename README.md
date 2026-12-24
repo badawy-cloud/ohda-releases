@@ -1,2 +1,10 @@
-# ohda-releases
-Public APK releases for Ohda (عهدة). Source code is private.
+# عهدة — إصدارات APK العامة
+
+الريبو ده مخصص لملفات APK العامة لتطبيق **عهدة** بس، من غير كود مصدر.
+
+- أحدث نسخة: https://github.com/badawy-cloud/ohda-releases/releases/latest/download/ohda.apk
+- صفحة التحميل: https://ohda.youssefbadawy5002.workers.dev
+- كل إصدار فيه ملف `SHA256SUMS.txt` للتحقق من بصمة APK.
+- التطبيق نفسه يفحص التحديثات داخليًا ويتحقق من SHA-256 قبل فتح مثبت أندرويد.
+
+> أول نسخة بتوقيع إنتاج ثابت ممكن تحتاج إلغاء تثبيت نسخة debug القديمة قبل التثبيت، لأن أندرويد لا يقبل تغيير مفتاح التوقيع فوق نفس التطبيق.
