@@ -35,8 +35,8 @@ jobs:
           test -f incoming/ohda.apk
           test -f incoming/SHA256SUMS.txt
           test -f incoming/release-notes.md
-          (cd incoming && sha256sum -c SHA256SUMS.txt)
           cp incoming/ohda.apk "incoming/ohda-v${VERSION}.apk"
+          (cd incoming && sha256sum -c SHA256SUMS.txt)
           if gh release view "v${VERSION}" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "v${VERSION}" \
               incoming/ohda.apk \
